@@ -109,17 +109,10 @@ export default function PortalLayout({ portalType = 'ADMIN' }) {
         <header className="bg-white border-b border-cream-200 sticky top-0 z-40 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
-                <Link to="/customer" className="block min-w-0 flex-1 sm:flex-none">
+              <div className="flex items-center min-w-0">
+                <Link to="/customer" className="block min-w-0">
                   <BrandLogo size="lg" />
                 </Link>
-                <button
-                  onClick={handleSignOut}
-                  className="sm:hidden inline-flex shrink-0 items-center gap-1.5 px-3 py-2 rounded border border-cream-300 bg-white text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200 font-medium text-xs"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Sign Off</span>
-                </button>
               </div>
 
               <div className="flex items-center gap-2 text-xs flex-wrap sm:justify-end">
@@ -157,7 +150,7 @@ export default function PortalLayout({ portalType = 'ADMIN' }) {
 
                 <button
                   onClick={handleSignOut}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-cream-300 bg-white text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200 font-medium"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded border border-cream-300 bg-white text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200 font-medium"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   <span>Sign Off</span>
