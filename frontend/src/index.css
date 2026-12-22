@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root {
+    min-height: 100%;
+  }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #1e293b;
+    background-color: #faf8f5;
+    overflow-x: hidden;
+  }
+  img, svg, video, canvas {
+    max-width: 100%;
+  }
+  input, select, textarea, button {
+    font: inherit;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cream-canvas {
+  background-color: #faf8f5;
+}
+
+.bank-card {
+  background-color: #ffffff;
+  border: 1px solid #e8e2d6;
+  border-radius: 0.5rem;
+}
+
+.demo-watermark-bg {
+  background-color: #faf8f5;
+}

@@ -1,0 +1,24 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.role == 'ADMIN' ||
+        request.auth.token.portalType == 'ADMIN'
+      );
+    }
+
+    // Customer compliance uploads & simulated watermarked statements
+    match /institutions/{institutionId}/documents/{fileName} {
+      allow read: if isAdmin() || (isAuthenticated() && request.auth.token.institutionId == institutionId);
+      allow create: if (isAdmin() || (isAuthenticated() && request.auth.token.institutionId == institutionId))
+                    && request.resource.size < 10 * 1024 * 1024
+                    && request.resource.contentType.matches('application/pdf|image/png|image/jpeg');
+      allow delete: if isAdmin();
+    }
+  }
+}

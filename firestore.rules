@@ -1,0 +1,280 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================================================
+    // CENTRAL RESERVE — CENTRAL BANKING SYSTEM SIMULATOR
+    // COMPREHENSIVE FIRESTORE SECURITY RULES (ADMIN & CUSTOMER ROLES ONLY)
+    // ============================================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.role == 'ADMIN' ||
+        request.auth.token.portalType == 'ADMIN'
+      );
+    }
+
+    function isCustomer() {
+      return isAuthenticated() && (
+        request.auth.token.role == 'CUSTOMER' ||
+        request.auth.token.portalType == 'CUSTOMER'
+      );
+    }
+
+    function belongsToInstitution(institutionId) {
+      return isAuthenticated() && request.auth.token.institutionId == institutionId;
+    }
+
+    // 1. users
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // 2. userProfiles — Restrict user self-updates to safe preference fields only
+    match /userProfiles/{profileId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow update: if isAuthenticated()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'phone',
+          'eStatementsEnrolled',
+          'savingsGoalName',
+          'savingsGoalTargetMinor',
+          'updatedAt'
+        ]);
+      allow create, delete: if isAdmin();
+    }
+
+    // 3. staffProfiles (legacy collection locked to Admin only)
+    match /staffProfiles/{staffId} {
+      allow read, write: if isAdmin();
+    }
+
+    // 4. institutions — Server-managed only (prevents client self-activation or balance spoofing)
+    match /institutions/{institutionId} {
+      allow read: if isAdmin() || belongsToInstitution(institutionId);
+      allow write: if false;
+    }
+
+    // 5. institutionRepresentatives
+    match /institutionRepresentatives/{repId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow create, update: if isAdmin() || belongsToInstitution(request.resource.data.institutionId);
+      allow delete: if isAdmin();
+    }
+
+    // 6. reserveAccounts — Balances MUST ONLY be mutated by trusted Backend Admin SDK
+    match /reserveAccounts/{accountId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+
+    // 7. accountApplications
+    match /accountApplications/{appId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow create: if isCustomer() && belongsToInstitution(request.resource.data.institutionId);
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // 8. transactions — Immutable from client; created via Backend Accounting Engine
+    match /transactions/{transactionId} {
+      allow read: if isAdmin() ||
+        belongsToInstitution(resource.data.sourceInstitutionId) ||
+        belongsToInstitution(resource.data.destinationInstitutionId);
+      allow write: if false;
+    }
+
+    // 9. journalEntries — Strictly Immutable Double-Entry Journal Headers
+    match /journalEntries/{journalId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // 10. ledgerEntries — Strictly Immutable Double-Entry Ledger Legs
+    match /ledgerEntries/{ledgerId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+
+    // 11. paymentOrders
+    match /paymentOrders/{orderId} {
+      allow read: if isAdmin() ||
+        belongsToInstitution(resource.data.senderInstitutionId) ||
+        belongsToInstitution(resource.data.receiverInstitutionId);
+      allow write: if false;
+    }
+
+    // 12. fedwireSimulations
+    match /fedwireSimulations/{wireId} {
+      allow read: if isAdmin() ||
+        belongsToInstitution(resource.data.senderInstitutionId) ||
+        belongsToInstitution(resource.data.receiverInstitutionId);
+      allow write: if false;
+    }
+
+    // 13. achBatches
+    match /achBatches/{batchId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.originatingInstitutionId);
+      allow write: if false;
+    }
+
+    // 14. achEntries
+    match /achEntries/{entryId} {
+      allow read: if isAdmin() ||
+        belongsToInstitution(resource.data.originatingInstitutionId) ||
+        belongsToInstitution(resource.data.receivingInstitutionId);
+      allow write: if false;
+    }
+
+    // 15. settlementRecords
+    match /settlementRecords/{settlementId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // 16. treasuryAccounts
+    match /treasuryAccounts/{accountId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+
+    // 17. treasuryTransactions
+    match /treasuryTransactions/{txId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // 18-21. Monetary Policy & Economic Indicators — Publicly readable
+    match /monetaryPolicy/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /policyHistory/{historyId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /economicIndicators/{indicatorId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /economicData/{dataId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 22-25. Supervision, Examinations, Risk Assessments, Corrective Actions
+    match /supervisionCases/{caseId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if isAdmin();
+    }
+    match /examinations/{examId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if isAdmin();
+    }
+    match /riskAssessments/{assessmentId} {
+      allow read, write: if isAdmin();
+    }
+    match /correctiveActions/{actionId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if isAdmin();
+    }
+
+    // 26-29. Discount Window & Currency Services
+    match /discountWindowRequests/{reqId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+    match /discountWindowLoans/{loanId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+    match /currencyInventory/{denomId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+    match /currencyRequests/{reqId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+
+    // 30-35. Notifications, Templates, Documents, Support, Audit, Security, Settings
+    match /notifications/{notifId} {
+      allow read: if isAuthenticated() && (
+        resource.data.recipientUserId == request.auth.uid ||
+        belongsToInstitution(resource.data.recipientInstitutionId) ||
+        resource.data.recipientRole == 'ALL' ||
+        isAdmin()
+      );
+      allow update: if isAuthenticated()
+        && resource.data.recipientUserId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow create, delete: if isAdmin();
+    }
+    match /emailTemplates/{templateId} {
+      allow read, write: if isAdmin();
+    }
+    match /documents/{docId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+    match /supportTickets/{ticketId} {
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.submittedByEmail == request.auth.token.email);
+      allow write: if false;
+    }
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /securityEvents/{eventId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemSettings/{settingId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+    match /bankConfiguration/{configId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 37-43. Customer Cards, P2P, Saved Payees, Scheduled Transfers, Wire Templates & Loan Pre-Qual
+    match /customerCards/{cardId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+    match /cardRequests/{reqId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+    match /p2pTransfers/{p2pId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+    match /savedPayees/{payeeId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+    match /scheduledTransfers/{schedId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+    match /wireTemplates/{tplId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+    match /loanPrequalifications/{preqId} {
+      allow read: if isAdmin() || belongsToInstitution(resource.data.institutionId);
+      allow write: if false;
+    }
+    match /idempotencyKeys/{keyId} {
+      allow read, write: if false;
+    }
+  }
+}
