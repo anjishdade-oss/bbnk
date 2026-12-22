@@ -44,7 +44,7 @@ export function BrandLogo({ light = false, compact = false, size = 'md' }) {
               large ? 'hidden sm:block text-xs mt-0.5' : 'text-[10px]'
             } ${light ? 'text-slate-200' : 'text-slate-500'}`}
           >
-            Fictional Banking Platform
+            OF NEW YORK
           </span>
         </div>
       )}

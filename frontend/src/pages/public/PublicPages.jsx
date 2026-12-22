@@ -86,7 +86,7 @@ export function HomePage() {
             <img src={logo} alt="Central Reserve Bank" className="w-56 h-48 sm:w-72 sm:h-56 object-contain" />
             <div className="text-center sm:text-left min-w-0">
               <div className="text-sm sm:text-base font-bold tracking-[0.18em] text-slate-800 uppercase">Central Reserve Bank</div>
-              <div className="text-xs sm:text-sm text-slate-600 mt-0.5">Fictional Banking Platform</div>
+              <div className="text-xs sm:text-sm text-slate-600 mt-0.5">OF NEW YORK</div>
             </div>
           </div>
         </div>
