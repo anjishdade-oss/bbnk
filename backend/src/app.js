@@ -48,6 +48,8 @@ function isAllowedOrigin(origin) {
   if (/^https:\/\/[a-z0-9-]+\.ngrok-free\.app$/i.test(origin)) return true;
   if (/^https:\/\/[a-z0-9-]+\.ngrok\.app$/i.test(origin)) return true;
   if (/^https:\/\/[a-z0-9-]+\.ngrok\.io$/i.test(origin)) return true;
+  // Allow Vercel preview/production origins when deployed
+  if (/^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) return true;
   return false;
 }
 
@@ -72,7 +74,7 @@ app.use(express.urlencoded({ extended: true, limit: '256kb' }));
 // Attach standard response headers
 app.use((req, res, next) => {
   res.setHeader('X-Central-Reserve-System', 'CENTRAL-RESERVE');
-  res.setHeader('X-Central-Reserve-Document', 'CENTRAL RESERVE OFFICIAL DOCUMENT');
+  res.setHeader('X-Central-Reserve-Document', 'CENTRAL RESERVE BANK DOCUMENT');
   next();
 });
 

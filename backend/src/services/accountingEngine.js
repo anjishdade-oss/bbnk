@@ -112,10 +112,18 @@ async function postDoubleEntryTransaction({
       };
     }
 
-    // 2. Optional caller-provided atomic pre-check/write hook (e.g., deduct rewards points, flip status)
+    // 2. Gather ALL reads required by this transaction up front. Cloud Firestore
+    // requires every read to occur before any write inside a transaction.
     let hookResult = null;
+    let hookWrite = null;
     if (typeof atomicHook === 'function') {
-      hookResult = await atomicHook(t, { txId, referenceNumber, nowISO });
+      const hookOut = await atomicHook(t, { txId, referenceNumber, nowISO });
+      if (hookOut && typeof hookOut === 'object' && typeof hookOut.write === 'function') {
+        hookResult = hookOut.value;
+        hookWrite = hookOut.write;
+      } else {
+        hookResult = hookOut;
+      }
     }
 
     const srcRef = db.collection(COLLECTIONS.RESERVE_ACCOUNTS).doc(sourceAccountId);
@@ -123,6 +131,15 @@ async function postDoubleEntryTransaction({
 
     const srcDoc = await t.get(srcRef);
     const dstDoc = await t.get(dstRef);
+
+    const srcInstRef = srcDoc.exists && srcDoc.data().institutionId && srcDoc.data().institutionId !== 'inst_central_reserve_master'
+      ? db.collection(COLLECTIONS.INSTITUTIONS).doc(srcDoc.data().institutionId)
+      : null;
+    const dstInstRef = dstDoc.exists && dstDoc.data().institutionId && dstDoc.data().institutionId !== 'inst_central_reserve_master'
+      ? db.collection(COLLECTIONS.INSTITUTIONS).doc(dstDoc.data().institutionId)
+      : null;
+    const srcInstDoc = srcInstRef ? await t.get(srcInstRef) : null;
+    const dstInstDoc = dstInstRef ? await t.get(dstInstRef) : null;
 
     if (!srcDoc.exists) {
       const err = new Error(`Source reserve account not found: ${sourceAccountId}`);
@@ -186,6 +203,11 @@ async function postDoubleEntryTransaction({
     const dstBalanceAfter = dstBalanceBefore + amountMinor;
     const dstAvailAfter = Number(dstAcc.availableBalanceMinor || 0) + amountMinor;
 
+    // All reads are complete; now perform all writes.
+    if (typeof hookWrite === 'function') {
+      hookWrite();
+    }
+
     // Update both reserve accounts
     t.update(srcRef, {
       balanceMinor: srcBalanceAfter,
@@ -200,28 +222,20 @@ async function postDoubleEntryTransaction({
     });
 
     // Update institution aggregate reserve balance if applicable
-    if (srcAcc.institutionId && srcAcc.institutionId !== 'inst_central_reserve_master') {
-      const srcInstRef = db.collection(COLLECTIONS.INSTITUTIONS).doc(srcAcc.institutionId);
-      const srcInstDoc = await t.get(srcInstRef);
-      if (srcInstDoc.exists) {
-        const currentTotal = Number(srcInstDoc.data().totalReserveBalanceMinor || 0);
-        t.update(srcInstRef, {
-          totalReserveBalanceMinor: currentTotal - amountMinor,
-          updatedAt: nowISO,
-        });
-      }
+    if (srcInstDoc && srcInstDoc.exists) {
+      const currentTotal = Number(srcInstDoc.data().totalReserveBalanceMinor || 0);
+      t.update(srcInstRef, {
+        totalReserveBalanceMinor: currentTotal - amountMinor,
+        updatedAt: nowISO,
+      });
     }
 
-    if (dstAcc.institutionId && dstAcc.institutionId !== 'inst_central_reserve_master') {
-      const dstInstRef = db.collection(COLLECTIONS.INSTITUTIONS).doc(dstAcc.institutionId);
-      const dstInstDoc = await t.get(dstInstRef);
-      if (dstInstDoc.exists) {
-        const currentTotal = Number(dstInstDoc.data().totalReserveBalanceMinor || 0);
-        t.update(dstInstRef, {
-          totalReserveBalanceMinor: currentTotal + amountMinor,
-          updatedAt: nowISO,
-        });
-      }
+    if (dstInstDoc && dstInstDoc.exists) {
+      const currentTotal = Number(dstInstDoc.data().totalReserveBalanceMinor || 0);
+      t.update(dstInstRef, {
+        totalReserveBalanceMinor: currentTotal + amountMinor,
+        updatedAt: nowISO,
+      });
     }
 
     // Create Immutable Journal Header

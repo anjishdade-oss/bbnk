@@ -31,7 +31,7 @@ export function dollarsToMinor(dollarInput) {
 
 export function exportRowsToCsv(filename, headers, rows) {
   const disclaimerRow = [
-    '"CENTRAL RESERVE — OFFICIAL DOCUMENT"',
+    '"CENTRAL RESERVE BANK — BANK DOCUMENT"',
   ];
   const headerLine = headers.map((h) => `"${String(h).replace(/"/g, '""')}"`).join(',');
   const bodyLines = rows.map((row) =>

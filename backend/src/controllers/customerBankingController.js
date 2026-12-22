@@ -493,8 +493,10 @@ async function redeemCardRewards(req, res, next) {
           );
         }
         const nextPoints = availablePts - points;
-        t.update(cardRef, { rewardsPoints: nextPoints, updatedAt: nowISO });
-        return { remainingPoints: nextPoints };
+        return {
+          value: { remainingPoints: nextPoints },
+          write: () => t.update(cardRef, { rewardsPoints: nextPoints, updatedAt: nowISO }),
+        };
       },
     });
 
@@ -768,7 +770,10 @@ async function respondToP2pRequest(req, res, next) {
         if (!liveDoc.exists || liveDoc.data().status !== 'Pending') {
           throw Object.assign(new Error('P2P request has already been processed.'), { statusCode: 422 });
         }
-        t.update(ref, { status: 'Completed', transactionId: txId, updatedAt: nowISO });
+        return {
+          value: null,
+          write: () => t.update(ref, { status: 'Completed', transactionId: txId, updatedAt: nowISO }),
+        };
       },
     });
 
@@ -976,7 +981,10 @@ async function executeScheduledTransfer(req, res, next) {
           lastTransactionId: txId,
           executionsCount: Number(liveDoc.data().executionsCount || 0) + 1,
         };
-        t.update(ref, appliedUpdates);
+        return {
+          value: null,
+          write: () => t.update(ref, appliedUpdates),
+        };
       },
     });
 

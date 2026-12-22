@@ -29,8 +29,23 @@ async function authenticate(req, res, next) {
         audience: env.JWT_AUDIENCE,
       });
     } catch (jwtErr) {
-      if (firebaseMode !== 'LOCAL_FIRESTORE_COMPATIBLE' && admin.apps.length) {
-        decoded = await admin.auth().verifyIdToken(token);
+      if (firebaseMode !== 'LOCAL_FIRESTORE_COMPATIBLE') {
+        try {
+          if (admin && admin.apps && admin.apps.length && typeof admin.auth === 'function') {
+            decoded = await admin.auth().verifyIdToken(token);
+          } else {
+            const { getApps } = require('firebase-admin/app');
+            const { getAuth } = require('firebase-admin/auth');
+            if (getApps().length) {
+              decoded = await getAuth().verifyIdToken(token);
+            } else {
+              throw jwtErr;
+            }
+          }
+        } catch (firebaseAuthErr) {
+          if (firebaseAuthErr.code === 'app/no-app') throw jwtErr;
+          throw firebaseAuthErr;
+        }
       } else {
         throw jwtErr;
       }

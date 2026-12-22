@@ -1592,11 +1592,11 @@ export function CustomerAccountHistoryPage() {
                 ? `${selectedAccount.accountTitle} ***${selectedAccount.accountNumber.slice(-4)}`
                 : 'Select Account'}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
               <select
                 value={selectedAccount?.id || ''}
                 onChange={(e) => setSelectedAccountId(e.target.value)}
-                className="border border-cream-300 bg-cream-50 rounded px-3 py-1.5 text-xs font-semibold text-slate-800"
+                className="border border-cream-300 bg-cream-50 rounded px-3 py-1.5 text-xs font-semibold text-slate-800 max-w-full min-w-0 truncate"
               >
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id}>

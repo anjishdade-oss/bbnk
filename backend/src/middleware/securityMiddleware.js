@@ -68,7 +68,12 @@ async function appCheckVerify(req, res, next) {
   }
 
   try {
-    await admin.appCheck().verifyToken(appCheckToken);
+    if (admin && typeof admin.appCheck === 'function') {
+      await admin.appCheck().verifyToken(appCheckToken);
+    } else {
+      const { getAppCheck } = require('firebase-admin/app-check');
+      await getAppCheck().verifyToken(appCheckToken);
+    }
     req.appCheckVerified = true;
     return next();
   } catch (err) {

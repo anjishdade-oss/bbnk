@@ -48,7 +48,7 @@ async function sendTemplatedEmail({
 
   let template = {
     templateKey,
-    subject: `[Federal Reserve Bank of New York] Notification: {{title}}`,
+    subject: `[Central Reserve Bank] Notification: {{title}}`,
     headerTitle: 'CENTRAL RESERVE',
     logoText: 'CENTRAL RESERVE',
     bodyHtml:

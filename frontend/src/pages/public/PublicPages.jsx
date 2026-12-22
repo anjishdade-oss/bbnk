@@ -46,7 +46,7 @@ import {
   KpiCard,
   PdfDownloadButton,
 } from '../../components/common/UIPrimitives';
-import logo from '../../assets/central-reserve-logo.png';
+import logo from '../../assets/central-reserve-logo.webp';
 
 function usePublicOverview() {
   const [data, setData] = useState(null);
@@ -82,11 +82,11 @@ export function HomePage() {
       {/* Hero */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-14 text-center space-y-6">
         <div className="flex justify-center">
-          <div className="inline-flex items-center gap-4 bg-white border border-cream-200 rounded-2xl px-5 py-4 shadow-sm">
-            <img src={logo} alt="Federal Reserve Bank of New York" className="w-14 h-14 object-contain" />
-            <div className="text-left">
-              <div className="text-xs font-bold tracking-[0.2em] text-slate-500 uppercase">Federal Reserve Bank</div>
-              <div className="text-sm text-slate-700">of New York</div>
+          <div className="inline-flex flex-col sm:flex-row items-center gap-3 sm:gap-5 bg-white border border-cream-200 rounded-2xl px-5 py-4 shadow-sm max-w-full">
+            <img src={logo} alt="Central Reserve Bank" className="w-28 h-24 sm:w-36 sm:h-28 object-contain" />
+            <div className="text-center sm:text-left min-w-0">
+              <div className="text-sm sm:text-base font-bold tracking-[0.18em] text-slate-800 uppercase">Central Reserve Bank</div>
+              <div className="text-xs sm:text-sm text-slate-600 mt-0.5">Fictional Banking Platform</div>
             </div>
           </div>
         </div>
@@ -172,14 +172,12 @@ export function AboutPage() {
 
         <div className="bg-amber-50 border border-amber-300 rounded p-4 text-xs text-amber-950 space-y-1.5">
           <div className="font-bold uppercase tracking-wider">
-            Strict Identity &amp; Non-Affiliation Statement
+            About This Institution
           </div>
           <p>
-            <strong>CENTRAL RESERVE</strong> is an independent educational and software engineering
-            demonstration project. It is <strong>NOT the Federal Reserve System</strong>, and it
-            does not claim affiliation, authorization, endorsement, or official status from the
-            Federal Reserve Board, any Federal Reserve Bank, the U.S. Department of the Treasury, or
-            any government institution.
+            <strong>Central Reserve Bank</strong> is a fictional banking platform created for a
+            software engineering demonstration. It is not a real financial institution, does not
+            hold deposits, and is not affiliated with any government or central bank.
           </p>
         </div>
 
@@ -211,7 +209,7 @@ export function AboutPage() {
               Every generated PDF statement, receipt, settlement report, and email template visibly
               carries the watermark:{' '}
               <span className="font-mono font-semibold">
-                CENTRAL RESERVE — OFFICIAL DOCUMENT
+                CENTRAL RESERVE BANK — BANK DOCUMENT
               </span>
               .
             </p>
@@ -863,15 +861,6 @@ export function DemoLoginPage() {
     }
   }
 
-  async function handleQuickAccess(targetEmail, targetPassword) {
-    setEmail(targetEmail);
-    setPassword(targetPassword);
-    const res = await dispatch(loginUser({ email: targetEmail, password: targetPassword }));
-    if (res.meta.requestStatus === 'fulfilled') {
-      navigate(routeForPortal(res.payload.user.portalType));
-    }
-  }
-
   return (
     <div className="w-full max-w-md mx-auto px-4 py-12">
       <div className="bg-white border border-cream-200 rounded-xl shadow-sm overflow-hidden">
@@ -925,31 +914,6 @@ export function DemoLoginPage() {
             </button>
           </form>
 
-          <div className="pt-4 border-t border-cream-200 space-y-2.5">
-            <div className="text-[11px] font-medium text-slate-500 text-center">
-              Quick Sign In
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() =>
-                  handleQuickAccess('customer@meridianbank.com', 'Customer#2026')
-                }
-                className="px-3 py-2 rounded-md border border-cream-300 bg-cream-50 hover:bg-bank-blueSoft hover:border-bank-blue/40 text-xs font-semibold text-slate-800 transition-colors"
-              >
-                Customer Login
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  handleQuickAccess('admin@centralreserve.org', 'CentralReserve#2026')
-                }
-                className="px-3 py-2 rounded-md border border-cream-300 bg-cream-50 hover:bg-bank-blueSoft hover:border-bank-blue/40 text-xs font-semibold text-slate-800 transition-colors"
-              >
-                Admin Login
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

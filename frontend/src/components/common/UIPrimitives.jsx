@@ -7,7 +7,7 @@ import {
   Info,
 } from 'lucide-react';
 import { downloadAuthenticatedPdf } from '../../api/client';
-import logo from '../../assets/central-reserve-logo.png';
+import logo from '../../assets/central-reserve-logo.webp';
 
 /**
  * Top banner removed for clean UI.
@@ -22,27 +22,29 @@ export function DemoWatermarkBanner() {
 export function BrandLogo({ light = false, compact = false, size = 'md' }) {
   const large = size === 'lg';
   return (
-    <div className={`flex items-center select-none ${large ? 'gap-4' : 'gap-3'}`}>
+    <div className={`flex items-center select-none min-w-0 ${large ? 'gap-3 sm:gap-4' : 'gap-3'}`}>
       <img
         src={logo}
-        alt="Federal Reserve Bank of New York"
-        className={`${large ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-10 h-10'} object-contain ${light ? 'brightness-0 invert' : ''}`}
+        alt="Central Reserve Bank"
+        className={`shrink-0 object-contain ${
+          large ? 'w-24 h-20 sm:w-28 sm:h-24' : 'w-16 h-14 sm:w-20 sm:h-16'
+        } ${light ? 'brightness-0 invert' : ''}`}
       />
       {!compact && (
-        <div>
+        <div className="min-w-0">
           <span
-            className={`font-extrabold tracking-wide block leading-tight ${
-              large ? 'text-[16px] sm:text-[20px]' : 'text-[14px] sm:text-[15px]'
+            className={`font-extrabold tracking-wide block leading-tight truncate ${
+              large ? 'text-[15px] sm:text-[20px]' : 'text-[14px] sm:text-[15px]'
             } ${light ? 'text-white' : 'text-slate-900'}`}
           >
-            Federal Reserve Bank
+            Central Reserve Bank
           </span>
           <span
             className={`block leading-tight tracking-[0.14em] uppercase ${
-              large ? 'text-[11px] sm:text-xs mt-0.5' : 'text-[10px]'
+              large ? 'hidden sm:block text-xs mt-0.5' : 'text-[10px]'
             } ${light ? 'text-slate-200' : 'text-slate-500'}`}
           >
-            of New York
+            Fictional Banking Platform
           </span>
         </div>
       )}

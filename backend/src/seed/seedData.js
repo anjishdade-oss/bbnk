@@ -263,7 +263,7 @@ async function seedDatabase({ forceReset = false } = {}) {
   }
 
   if (typeof db.clearAllCollections === 'function') {
-    db.clearAllCollections();
+    await db.clearAllCollections();
   }
 
   const baseTime = dayjs('2026-10-01T09:00:00Z');

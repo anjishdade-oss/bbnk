@@ -12,8 +12,19 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const admin = require('firebase-admin');
 const env = require('./env');
+const { COLLECTIONS } = require('./constants');
+
+let admin;
+let adminAppApi;
+let adminFirestoreApi;
+try {
+  admin = require('firebase-admin');
+  adminAppApi = require('firebase-admin/app');
+  adminFirestoreApi = require('firebase-admin/firestore');
+} catch (e) {
+  admin = null;
+}
 
 const LOCAL_DB_PATH = path.resolve(__dirname, '../../data/firestore-local.json');
 
@@ -380,7 +391,8 @@ function initializeFirebase() {
 
   if (hasLiveCredentials) {
     try {
-      if (!admin.apps.length) {
+      if (admin && admin.apps && !admin.apps.length && typeof admin.initializeApp === 'function' && admin.credential) {
+        // firebase-admin v13 compat path
         if (env.FIRESTORE_EMULATOR_HOST) {
           admin.initializeApp({
             projectId: env.FIREBASE_PROJECT_ID,
@@ -398,9 +410,43 @@ function initializeFirebase() {
           });
           firebaseMode = 'FIREBASE_CLOUD_FIRESTORE';
         }
+        dbInstance = admin.firestore();
+        return { db: dbInstance, mode: firebaseMode };
       }
-      dbInstance = admin.firestore();
-      return { db: dbInstance, mode: firebaseMode };
+
+      // firebase-admin v14 modular path
+      if (adminAppApi && adminFirestoreApi) {
+        const { initializeApp, cert, getApps } = adminAppApi;
+        const { getFirestore } = adminFirestoreApi;
+        const existing = getApps();
+        let app = existing && existing.length ? existing[0] : null;
+        if (!app) {
+          if (env.FIRESTORE_EMULATOR_HOST) {
+            app = initializeApp({
+              projectId: env.FIREBASE_PROJECT_ID,
+              storageBucket: env.FIREBASE_STORAGE_BUCKET,
+            });
+            firebaseMode = 'FIREBASE_EMULATOR';
+          } else {
+            app = initializeApp({
+              credential: cert({
+                projectId: env.FIREBASE_PROJECT_ID,
+                clientEmail: env.FIREBASE_CLIENT_EMAIL,
+                privateKey: env.FIREBASE_PRIVATE_KEY,
+              }),
+              projectId: env.FIREBASE_PROJECT_ID,
+              storageBucket: env.FIREBASE_STORAGE_BUCKET,
+            });
+            firebaseMode = 'FIREBASE_CLOUD_FIRESTORE';
+          }
+        } else {
+          firebaseMode = env.FIRESTORE_EMULATOR_HOST ? 'FIREBASE_EMULATOR' : 'FIREBASE_CLOUD_FIRESTORE';
+        }
+        dbInstance = getFirestore(app);
+        return { db: dbInstance, mode: firebaseMode };
+      }
+
+      throw new Error('firebase-admin SDK API not available');
     } catch (err) {
       console.warn(
         '[CENTRAL RESERVE] Live Firebase initialization failed, falling back to Local Firestore Engine:',
@@ -414,10 +460,28 @@ function initializeFirebase() {
   return { db: dbInstance, mode: firebaseMode };
 }
 
+function attachLiveClearAll(dbInstance) {
+  dbInstance.clearAllCollections = async function clearAllCollections() {
+    const names = Object.values(COLLECTIONS);
+    for (const name of names) {
+      const refs = await dbInstance.collection(name).listDocuments();
+      for (let i = 0; i < refs.length; i += 400) {
+        const batch = dbInstance.batch();
+        refs.slice(i, i + 400).forEach((ref) => batch.delete(ref));
+        await batch.commit();
+      }
+    }
+  };
+}
+
 const { db, mode } = initializeFirebase();
+if (mode !== 'LOCAL_FIRESTORE_COMPATIBLE') {
+  attachLiveClearAll(db);
+}
 
 module.exports = {
   db,
+  mode,
   firebaseMode: mode,
   admin,
   initializeFirebase,

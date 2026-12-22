@@ -18,7 +18,7 @@ function drawInstitutionalFrameAndWatermark(doc, documentTitle, documentNumber) 
     .fillColor('#cbd5e1')
     .font('Helvetica-Bold')
     .fontSize(9)
-    .text('FEDERAL RESERVE BANK OF NEW YORK', 40, 28);
+    .text('CENTRAL RESERVE BANK', 40, 28);
   doc
     .fillColor('#ffffff')
     .font('Helvetica-Bold')
@@ -34,7 +34,7 @@ function drawInstitutionalFrameAndWatermark(doc, documentTitle, documentNumber) 
       width: 200,
       align: 'right',
     })
-    .text('Federal Reserve Bank of New York', pageWidth - 240, 60, { width: 200, align: 'right' });
+    .text('Central Reserve Bank', pageWidth - 240, 60, { width: 200, align: 'right' });
 
   // Footer
   doc
@@ -47,7 +47,7 @@ function drawInstitutionalFrameAndWatermark(doc, documentTitle, documentNumber) 
     .fillColor('#64748b')
     .font('Helvetica')
     .fontSize(7.5)
-    .text('Federal Reserve Bank of New York', 40, pageHeight - 30, {
+    .text('Central Reserve Bank', 40, pageHeight - 30, {
       width: pageWidth - 80,
       align: 'center',
     });

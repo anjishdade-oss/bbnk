@@ -109,13 +109,13 @@ export default function PortalLayout({ portalType = 'ADMIN' }) {
         <header className="bg-white border-b border-cream-200 sticky top-0 z-40 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
-              <div className="flex items-center justify-between gap-3 min-w-0">
-                <Link to="/customer" className="block shrink-0 min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+                <Link to="/customer" className="block min-w-0 flex-1 sm:flex-none">
                   <BrandLogo size="lg" />
                 </Link>
                 <button
                   onClick={handleSignOut}
-                  className="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded border border-cream-300 bg-white text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200 font-medium text-xs"
+                  className="sm:hidden inline-flex shrink-0 items-center gap-1.5 px-3 py-2 rounded border border-cream-300 bg-white text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200 font-medium text-xs"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   <span>Sign Off</span>
@@ -272,10 +272,10 @@ export default function PortalLayout({ portalType = 'ADMIN' }) {
         <footer className="bg-white border-t border-cream-200 py-5 mt-8 text-xs text-slate-500">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="break-words">
-              <strong>Federal Reserve Bank of New York</strong>
+              <strong>Central Reserve Bank</strong>
             </div>
             <div className="text-[11px] text-slate-400">
-              © {new Date().getFullYear()} Federal Reserve Bank of New York
+              © {new Date().getFullYear()} Central Reserve Bank
             </div>
           </div>
         </footer>
@@ -350,11 +350,9 @@ export default function PortalLayout({ portalType = 'ADMIN' }) {
         {/* Main Workspace Column */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <header className="bg-white border-b border-cream-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="flex items-center gap-2 text-xs text-slate-500 min-w-0">
-                <span className="font-bold text-slate-900 truncate">Federal Reserve Bank of New York</span>
-              </div>
-            </div>
+            <Link to="/admin" className="block min-w-0">
+              <BrandLogo size="lg" />
+            </Link>
 
             <div className="flex items-center gap-3 justify-between sm:justify-end">
 

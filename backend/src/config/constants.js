@@ -4,12 +4,12 @@
 // ============================================================================
 
 const BRAND = {
-  NAME: 'Federal Reserve Bank of New York',
-  SUBTITLE: 'Federal Reserve Bank of New York',
-  WATERMARK: 'Federal Reserve Bank of New York — OFFICIAL DOCUMENT',
-  BADGE_LABEL: 'Federal Reserve Bank of New York',
+  NAME: 'Central Reserve Bank',
+  SUBTITLE: 'Central Reserve Bank',
+  WATERMARK: 'Central Reserve Bank — Bank Document',
+  BADGE_LABEL: 'Central Reserve Bank',
   DISCLAIMER:
-    'Federal Reserve Bank of New York. All actions are subject to authorization and audit controls.',
+    'Central Reserve Bank is a fictional banking institution. All actions are subject to authorization and audit controls.',
   MASTER_OMNIBUS_ACCOUNT_ID: 'acc_cr_master_omnibus',
   TREASURY_MAIN_ACCOUNT_ID: 'acc_cr_tga_primary',
 };

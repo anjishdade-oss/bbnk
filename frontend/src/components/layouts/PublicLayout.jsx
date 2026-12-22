@@ -41,7 +41,7 @@ export default function PublicLayout() {
       <footer className="bg-white border-t border-cream-200 py-5 text-xs text-slate-500">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center text-center">
           <div className="font-medium text-slate-700 break-words">
-            © {new Date().getFullYear()} Federal Reserve Bank of New York.
+            © {new Date().getFullYear()} Central Reserve Bank.
           </div>
         </div>
       </footer>
