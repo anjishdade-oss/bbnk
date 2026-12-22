@@ -27,21 +27,21 @@ export function BrandLogo({ light = false, compact = false, size = 'md' }) {
         src={logo}
         alt="Central Reserve Bank"
         className={`shrink-0 object-contain block ${
-          large ? 'w-24 h-24 sm:w-32 sm:h-32' : 'w-14 h-14 sm:w-16 sm:h-16'
+          large ? 'w-14 h-14 sm:w-28 sm:h-28' : 'w-11 h-11 sm:w-16 sm:h-16'
         } ${light ? 'brightness-0 invert' : ''}`}
       />
       {!compact && (
         <div className="min-w-0 flex flex-col justify-center">
           <span
             className={`font-extrabold tracking-[0.01em] block leading-[1.15] ${
-              large ? 'text-[18px] leading-tight sm:text-[24px]' : 'text-[14px] sm:text-[15px]'
+              large ? 'text-[13px] sm:text-[22px]' : 'text-[12px] sm:text-[15px]'
             } ${light ? 'text-white' : 'text-slate-900'}`}
           >
             Central Reserve Bank
           </span>
           <span
-            className={`block tracking-[0.24em] uppercase font-semibold leading-none ${
-              large ? 'text-[10px] sm:text-[11px] mt-2' : 'text-[9px] mt-1'
+            className={`block tracking-[0.2em] uppercase font-semibold leading-none ${
+              large ? 'text-[8px] sm:text-[11px] mt-1 sm:mt-1.5' : 'text-[8px] sm:text-[9px] mt-1'
             } ${light ? 'text-slate-300' : 'text-slate-500'}`}
           >
             OF NEW YORK
