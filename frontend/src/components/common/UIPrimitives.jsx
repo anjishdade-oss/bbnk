@@ -22,27 +22,27 @@ export function DemoWatermarkBanner() {
 export function BrandLogo({ light = false, compact = false, size = 'md' }) {
   const large = size === 'lg';
   return (
-    <div className={`inline-flex items-center select-none min-w-0 ${large ? 'gap-3 sm:gap-4' : 'gap-2.5'}`}>
+    <div className={`flex items-center select-none min-w-0 ${large ? 'gap-3 sm:gap-4' : 'gap-2.5'}`}>
       <img
         src={logo}
         alt="Central Reserve Bank"
         className={`shrink-0 object-contain block ${
-          large ? 'w-28 h-28 sm:w-32 sm:h-32' : 'w-14 h-14 sm:w-16 sm:h-16'
+          large ? 'w-24 h-24 sm:w-32 sm:h-32' : 'w-14 h-14 sm:w-16 sm:h-16'
         } ${light ? 'brightness-0 invert' : ''}`}
       />
       {!compact && (
-        <div className="min-w-0 flex flex-col justify-center py-1">
+        <div className="min-w-0 flex flex-col justify-center">
           <span
-            className={`font-extrabold tracking-[0.02em] block leading-[1.1] ${
-              large ? 'text-[20px] sm:text-[24px]' : 'text-[14px] sm:text-[15px]'
+            className={`font-extrabold tracking-[0.01em] block leading-[1.15] ${
+              large ? 'text-[18px] leading-tight sm:text-[24px]' : 'text-[14px] sm:text-[15px]'
             } ${light ? 'text-white' : 'text-slate-900'}`}
           >
             Central Reserve Bank
           </span>
           <span
-            className={`block tracking-[0.28em] uppercase font-semibold leading-none ${
+            className={`block tracking-[0.24em] uppercase font-semibold leading-none ${
               large ? 'text-[10px] sm:text-[11px] mt-2' : 'text-[9px] mt-1'
-            } ${light ? 'text-slate-200' : 'text-slate-500'}`}
+            } ${light ? 'text-slate-300' : 'text-slate-500'}`}
           >
             OF NEW YORK
           </span>

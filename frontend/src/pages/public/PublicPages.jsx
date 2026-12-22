@@ -82,11 +82,11 @@ export function HomePage() {
       {/* Hero */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-14 text-center space-y-6">
         <div className="flex justify-center">
-          <div className="inline-flex flex-col sm:flex-row items-center gap-3 sm:gap-5 bg-white border border-cream-200 rounded-2xl px-5 py-4 shadow-sm max-w-full">
-            <img src={logo} alt="Central Reserve Bank" className="w-56 h-48 sm:w-72 sm:h-56 object-contain" />
+          <div className="inline-flex flex-col sm:flex-row items-center gap-4 sm:gap-6 bg-white border border-cream-200 rounded-2xl px-5 py-5 shadow-sm max-w-full">
+            <img src={logo} alt="Central Reserve Bank" className="w-36 h-36 sm:w-48 sm:h-48 object-contain shrink-0" />
             <div className="text-center sm:text-left min-w-0">
-              <div className="text-sm sm:text-base font-bold tracking-[0.18em] text-slate-800 uppercase">Central Reserve Bank</div>
-              <div className="text-xs sm:text-sm text-slate-600 mt-0.5">OF NEW YORK</div>
+              <div className="text-base sm:text-xl font-extrabold tracking-[0.06em] text-slate-900 uppercase leading-tight">Central Reserve Bank</div>
+              <div className="text-[11px] sm:text-sm font-semibold tracking-[0.24em] text-slate-500 mt-2 uppercase">OF NEW YORK</div>
             </div>
           </div>
         </div>
