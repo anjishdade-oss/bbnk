@@ -27,7 +27,7 @@ export function BrandLogo({ light = false, compact = false, size = 'md' }) {
         src={logo}
         alt="Central Reserve Bank"
         className={`shrink-0 object-contain ${
-          large ? 'w-24 h-20 sm:w-28 sm:h-24' : 'w-16 h-14 sm:w-20 sm:h-16'
+          large ? 'w-48 h-40 sm:w-56 sm:h-48' : 'w-32 h-28 sm:w-40 sm:h-32'
         } ${light ? 'brightness-0 invert' : ''}`}
       />
       {!compact && (

@@ -83,7 +83,7 @@ export function HomePage() {
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-14 text-center space-y-6">
         <div className="flex justify-center">
           <div className="inline-flex flex-col sm:flex-row items-center gap-3 sm:gap-5 bg-white border border-cream-200 rounded-2xl px-5 py-4 shadow-sm max-w-full">
-            <img src={logo} alt="Central Reserve Bank" className="w-28 h-24 sm:w-36 sm:h-28 object-contain" />
+            <img src={logo} alt="Central Reserve Bank" className="w-56 h-48 sm:w-72 sm:h-56 object-contain" />
             <div className="text-center sm:text-left min-w-0">
               <div className="text-sm sm:text-base font-bold tracking-[0.18em] text-slate-800 uppercase">Central Reserve Bank</div>
               <div className="text-xs sm:text-sm text-slate-600 mt-0.5">Fictional Banking Platform</div>
